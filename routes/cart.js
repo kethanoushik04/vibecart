@@ -5,7 +5,6 @@ const Product = require('../models/Product');
 
 const router = express.Router();
 
-// GET /api/cart -> cart + totals (protected)
 router.get('/', auth, async (req, res, next) => {
   try {
     const items = await CartItem.find({ user: req.user._id }).populate('product').lean();
@@ -14,9 +13,10 @@ router.get('/', auth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// POST /api/cart -> add { productId, qty }
 router.post('/', auth, async (req, res, next) => {
   try {
+    console.log(req.body);
+    
     const { productId, qty = 1 } = req.body;
     if (!productId) return res.status(400).json({ error: 'productId required' });
     const product = await Product.findById(productId);
@@ -36,9 +36,10 @@ router.post('/', auth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// DELETE /api/cart/:id -> remove cart item (protected)
 router.delete('/:id', auth, async (req, res, next) => {
   try {
+    console.log(req.params.id);
+    
     const id = req.params.id;
     const item = await CartItem.findOneAndDelete({ _id: id, user: req.user._id });
     if (!item) return res.status(404).json({ error: 'Cart item not found' });
@@ -46,7 +47,6 @@ router.delete('/:id', auth, async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// PATCH /api/cart/:id -> update qty (optional)
 router.patch('/:id', auth, async (req, res, next) => {
   try {
     const id = req.params.id;
